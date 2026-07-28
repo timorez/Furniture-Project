@@ -1,0 +1,450 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мебельный каталог</title>
+    <!-- Шрифт и иконки (Font Awesome для иконок) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+        }
+
+        body {
+            background: #f6f4f0;
+            color: #2c2c2c;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1440px;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 32px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.06);
+            padding: 24px 32px 40px;
+        }
+
+        /* ---------- ШАПКА ---------- */
+        .header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #e8e3dc;
+            margin-bottom: 28px;
+        }
+
+        .logo {
+            font-size: 26px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            color: #3d2c1e;
+        }
+        .logo i {
+            color: #b78c6a;
+            margin-right: 8px;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            background: transparent;
+            border: 1px solid #d9d0c7;
+            padding: 10px 18px;
+            border-radius: 60px;
+            font-weight: 500;
+            font-size: 15px;
+            color: #3d2c1e;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.2s;
+            cursor: default;
+        }
+
+        .nav-btn i {
+            color: #8b6f58;
+            font-size: 15px;
+        }
+
+        .nav-btn:hover {
+            background: #f1ede8;
+            border-color: #b78c6a;
+        }
+
+        .nav-btn.primary {
+            background: #3d2c1e;
+            border-color: #3d2c1e;
+            color: #fff;
+        }
+        .nav-btn.primary i {
+            color: #e2d4c8;
+        }
+        .nav-btn.primary:hover {
+            background: #5a3f2c;
+            border-color: #5a3f2c;
+        }
+
+        /* ---------- ОСНОВНАЯ СЕТКА: сайдбар + товары ---------- */
+        .catalog-grid {
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            gap: 36px;
+        }
+
+        /* ---------- САЙДБАР (фильтры) ---------- */
+        .sidebar {
+            background: #faf8f5;
+            border-radius: 24px;
+            padding: 24px 20px;
+            align-self: start;
+            border: 1px solid #ece6df;
+        }
+
+        .sidebar h3 {
+            font-weight: 600;
+            font-size: 18px;
+            letter-spacing: -0.2px;
+            color: #2c1f14;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .sidebar h3 i {
+            color: #b78c6a;
+            font-size: 18px;
+        }
+
+        .filter-group {
+            margin-bottom: 28px;
+        }
+
+        .filter-group h4 {
+            font-weight: 500;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #6f5b49;
+            margin-bottom: 12px;
+            border-bottom: 1px dashed #ddd6ce;
+            padding-bottom: 8px;
+        }
+
+        .filter-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+            font-size: 15px;
+            color: #3d2c1e;
+            cursor: default;
+        }
+
+        .filter-option input[type="checkbox"],
+        .filter-option input[type="radio"] {
+            accent-color: #b78c6a;
+            width: 17px;
+            height: 17px;
+            cursor: default;
+        }
+
+        .filter-option span {
+            opacity: 0.8;
+        }
+
+        .price-range {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .price-range input[type="range"] {
+            width: 100%;
+            accent-color: #b78c6a;
+            background: #e3dbd2;
+            height: 4px;
+            border-radius: 10px;
+        }
+
+        .price-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            color: #5f4b39;
+        }
+
+        .filter-btn {
+            width: 100%;
+            background: #3d2c1e;
+            border: none;
+            padding: 14px 0;
+            border-radius: 60px;
+            color: white;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: default;
+            transition: 0.2s;
+            margin-top: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .filter-btn i {
+            color: #d4c0b0;
+        }
+
+        .filter-btn:hover {
+            background: #5a3f2c;
+        }
+
+        /* ---------- СЕТКА ТОВАРОВ ---------- */
+        .products {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 28px 24px;
+        }
+
+        .product-card {
+            background: #fcfbf9;
+            border-radius: 24px;
+            padding: 16px 14px 20px;
+            transition: 0.25s ease;
+            border: 1px solid #ede8e2;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 16px 28px -8px rgba(60, 45, 30, 0.10);
+            border-color: #d6cbbc;
+        }
+
+        .product-image {
+            background: #eae3db;
+            border-radius: 18px;
+            height: 160px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 16px;
+            font-size: 48px;
+            color: #8b6f58;
+            transition: 0.2s;
+        }
+
+        .product-card:hover .product-image {
+            background: #dfd5ca;
+        }
+
+        .product-title {
+            font-weight: 600;
+            font-size: 17px;
+            color: #2c1f14;
+            margin-bottom: 4px;
+        }
+
+        .product-desc {
+            font-size: 13px;
+            color: #77624e;
+            margin-bottom: 10px;
+            line-height: 1.4;
+        }
+
+        .product-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: auto;
+            border-top: 1px solid #ece6df;
+            padding-top: 12px;
+        }
+
+        .product-price {
+            font-weight: 700;
+            font-size: 20px;
+            color: #3d2c1e;
+        }
+        .product-price small {
+            font-weight: 400;
+            font-size: 14px;
+            color: #7b6856;
+            margin-left: 2px;
+        }
+
+        .product-btn {
+            background: #ede8e2;
+            border: none;
+            width: 38px;
+            height: 38px;
+            border-radius: 60px;
+            color: #3d2c1e;
+            font-size: 16px;
+            cursor: default;
+            transition: 0.15s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .product-btn i {
+            color: #6f5b49;
+        }
+
+        .product-btn:hover {
+            background: #d6cbbc;
+            color: #1f160f;
+        }
+
+        /* ---------- АДАПТИВ ---------- */
+        @media (max-width: 920px) {
+            .catalog-grid {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+
+            .sidebar {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 10px 20px;
+            }
+            .sidebar h3 {
+                grid-column: 1 / -1;
+            }
+            .filter-group {
+                margin-bottom: 10px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 16px 14px;
+            }
+            .header {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 16px;
+            }
+            .nav-buttons {
+                justify-content: center;
+            }
+            .sidebar {
+                grid-template-columns: 1fr;
+            }
+            .products {
+                grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+                gap: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- ШАПКА с кнопками -->
+    <header class="header">
+        <div class="logo">
+            <i class="fas fa-couch"></i> Mebel
+        </div>
+        <div class="nav-buttons">
+            <span class="nav-btn"><i class="fas fa-th-large"></i> Каталог</span>
+            <span class="nav-btn"><i class="fas fa-heart"></i> Избранное</span>
+            <span class="nav-btn"><i class="fas fa-shopping-bag"></i> Корзина</span>
+            <span class="nav-btn primary"><i class="fas fa-user"></i> Профиль</span>
+        </div>
+    </header>
+
+    <!-- Каталог: сайдбар + товары -->
+    <div class="catalog-grid">
+        <!-- САЙДБАР с фильтрами -->
+        <aside class="sidebar">
+            <h3><i class="fas fa-sliders-h"></i> Фильтры</h3>
+
+            <div class="filter-group">
+                <h4>Категория</h4>
+                <label class="filter-option">
+                    <input type="checkbox" checked> Диваны <span>(12)</span>
+                </label>
+                <label class="filter-option">
+                    <input type="checkbox"> Кресла <span>(8)</span>
+                </label>
+                <label class="filter-option">
+                    <input type="checkbox"> Столы <span>(6)</span>
+                </label>
+                <label class="filter-option">
+                    <input type="checkbox"> Стулья <span>(15)</span>
+                </label>
+                <label class="filter-option">
+                    <input type="checkbox"> Шкафы <span>(4)</span>
+                </label>
+            </div>
+
+            <div class="filter-group">
+                <h4>Цена, ₽</h4>
+                <div class="price-range">
+                    <input type="range" min="0" max="100000" step="1000" value="55000">
+                    <div class="price-labels">
+                        <span>0</span>
+                        <span>100 000</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; font-weight: 500; margin-top: 4px;">
+                        <span>25 000 ₽</span>
+                        <span>78 000 ₽</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="filter-group">
+                <h4>Материал</h4>
+                <label class="filter-option">
+                    <input type="radio" name="material" checked> Дерево
+                </label>
+                <label class="filter-option">
+                    <input type="radio" name="material"> Металл
+                </label>
+                <label class="filter-option">
+                    <input type="radio" name="material"> Ткань
+                </label>
+                <label class="filter-option">
+                    <input type="radio" name="material"> Кожа
+                </label>
+            </div>
+
+            <button class="filter-btn"><i class="fas fa-filter"></i> Применить фильтры</button>
+        </aside>
+
+        <!-- СЕТКА ТОВАРОВ -->
+        <section class="products">
+            {% for product in products %}
+                <div class="product-card">
+                    {% if product.image %}
+                        <img src="{{ product.image.url }}" alt="{{ product.title }}">
+                    {% else %}
+                        <img src="{% static 'img/PlaceHolder.png' %}" alt="Нет фото">
+                    {% endif %}
+                    <div class="info">
+                        <div class="name">{{ product.title }}</div>
+                        <div class="price">{{ product.price|floatformat:"0" }} ₽</div>
+                    </div>
+                </div>
+            {% empty %}
+                <p style="grid-column: 1/-1; text-align: center; color: #999;">Товаров пока нет.</p>
+            {% endfor %}
+        </section>
+    </div>
+</div>
+</body>
+</html>

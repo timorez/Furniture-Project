@@ -1,0 +1,105 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Каталог мебели</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #f5f3f0;
+            padding: 2rem;
+            color: #333;
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 2rem;
+            color: #5c4b3a;
+        }
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1.5rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .product-card {
+            background: #fff;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            transition: transform 0.2s;
+            display: flex;
+            flex-direction: column;
+        }
+        .product-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.12);
+        }
+        .product-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            background: #eee;
+        }
+        .product-card .info {
+            padding: 1rem;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        .product-card .name {
+            font-size: 1.05rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #3d3226;
+        }
+        .product-card .price {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #4a6b3a;
+            margin-top: auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>Каталог мебели</h1>
+    <h2>{{ debug }}</h2>
+
+    <a href="{% url 'catalog' %}?sort=price_asc" style="display: block; text-align: center; margin-top: 10px; color: #555;
+    text-decoration: none;">
+        Цена по возрастанию
+    </a>
+
+    <a href="{% url 'catalog' %}?sort=price_des" style="display: block; text-align: center; margin-top: 10px; color: #555;
+    text-decoration: none;">
+        Цена по убыванию
+    </a>
+
+    <a href=".">Сбросить фильтры</a>
+
+    <div class="product-grid">
+        {% for product in products %}
+            <div class="product-card">
+                {% if product.image %}
+                    <img src="{{ product.image.url }}" alt="{{ product.title }}">
+                {% else %}
+                    <img src="{% static 'img/PlaceHolder.png' %}" alt="Нет фото">
+                {% endif %}
+                <div class="info">
+                    <div class="name">{{ product.title }}</div>
+                    <div class="price">{{ product.price|floatformat:"0" }} ₽</div>
+                </div>
+            </div>
+        {% empty %}
+            <p style="grid-column: 1/-1; text-align: center; color: #999;">Товаров пока нет.</p>
+        {% endfor %}
+    </div>
+</body>
+</html>
