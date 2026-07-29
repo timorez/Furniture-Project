@@ -13,4 +13,4 @@ def index(request):
         item = item.order_by('-price')
 
     return render(request, 'test.html',
-                  {'products': item, 'debug': request.GET.get('sort')})
+                  {'products': item, 'sort': request.GET.get('sort')})
