@@ -462,41 +462,33 @@
         <aside class="sidebar">
             <h3><i class="fas fa-sliders-h"></i> Фильтры</h3>
 
-            <div class="filter-group">
-                <h4>Категория</h4>
-                <label class="filter-option">
-                    <input type="checkbox" checked> Диваны <span>(12)</span>
-                </label>
-                <label class="filter-option">
-                    <input type="checkbox"> Кресла <span>(8)</span>
-                </label>
-                <label class="filter-option">
-                    <input type="checkbox"> Столы <span>(6)</span>
-                </label>
-                <label class="filter-option">
-                    <input type="checkbox"> Стулья <span>(15)</span>
-                </label>
-                <label class="filter-option">
-                    <input type="checkbox"> Шкафы <span>(4)</span>
-                </label>
-            </div>
+            <form action="/catalog/" method="get">
+                <div class="filter-group">
+                    <h4>Категория</h4>
+                    {% for category in categories %}
+                    <label class="filter-option">
+                        <input type="checkbox" name="category" value="{{ category.id }}"> {{ category.title }}
+                        <span>{{ category.count }}</span>
+                    </label>
+                    {% endfor %}
+                </div>
 
-            <div class="filter-group">
-                <h4>Цена, ₽</h4>
-                <div class="price-range">
-                    <input type="range" min="0" max="100000" step="1000" value="55000">
-                    <div class="price-labels">
-                        <span>0</span>
-                        <span>100 000</span>
-                    </div>
-                    <div style="display: flex; justify-content: space-between; font-weight: 500; margin-top: 4px;">
-                        <span>25 000 ₽</span>
-                        <span>78 000 ₽</span>
+                <div class="filter-group">
+                    <h4>Цена, ₽</h4>
+                    <div class="price-range">
+                        <input type="range" min="0" max="100000" step="1000" value="55000">
+                        <div class="price-labels">
+                            <span>0</span>
+                            <span>100 000</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; font-weight: 500; margin-top: 4px;">
+                            <span>25 000 ₽</span>
+                            <span>78 000 ₽</span>
+                        </div>
                     </div>
                 </div>
-            </div>
-
-            <button class="filter-btn"><i class="fas fa-filter"></i> Применить фильтры</button>
+                <button class="filter-btn" type="submit"><i class="fas fa-filter"></i> Применить фильтры</button>
+            </form>
         </aside>
 
         <!-- ПРАВАЯ ЧАСТЬ: сортировка + товары -->

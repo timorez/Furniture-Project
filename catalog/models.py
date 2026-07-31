@@ -11,7 +11,7 @@ class Item(models.Model):
     id = models.AutoField(primary_key=True)
     title = models.CharField(max_length=200)
     price = models.IntegerField(default=0)
-    category = models.ForeignKey(Category, on_delete=models.SET_DEFAULT, default=0)
+    category = models.ForeignKey(Category, on_delete=models.SET_DEFAULT, default=0, related_name='items')
     description = models.TextField(default='No desc')
     shortdesc = models.TextField(default='No desc')
     image = models.ImageField(upload_to='images/')

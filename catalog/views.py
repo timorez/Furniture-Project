@@ -1,16 +1,20 @@
+from django.db.models import Count
 from django.http import HttpResponse
 from django.shortcuts import render
+from unicodedata import category
 
-from .models import Item
+from .models import Item, Category
 
 
 def index(request):
-    item = Item.objects.all()
+    items = Item.objects.all()
+    categories = Category.objects.all().annotate(count=Count('items')).order_by('-id')
 
     if request.GET.get('sort') == 'price_asc':
-        item = item.order_by('price')
+        items = items.order_by('price')
     elif request.GET.get('sort') == 'price_des':
-        item = item.order_by('-price')
+        items = items.order_by('-price')
 
     return render(request, 'test.html',
-                  {'products': item, 'sort': request.GET.get('sort')})
+                  {'products': items, 'sort': request.GET.get('sort'),
+                   'categories': categories})
