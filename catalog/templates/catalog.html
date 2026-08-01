@@ -479,17 +479,18 @@
                     <h4>Цена, ₽</h4>
                     <div class="price-range">
                         <input type="range" min="0" max="100000" step="1000"
-                               value="slider_value" name="slider">
+                               value="{{ slider_value }}" name="slider"
+                               oninput="showValue(this.value)">
                         <div class="price-labels">
                             <span>0</span>
                             <span>100 000</span>
                         </div>
                         <div style="display: flex; justify-content: space-between; font-weight: 500; margin-top: 4px;">
-                            <span>25 000 ₽</span>
-                            <span>78 000 ₽</span>
+                            <span id="valueDisplay">Диапазон: 0 - {{ slider_value }} ₽</span>
                         </div>
                     </div>
                 </div>
+                <a href="/catalog/" class="nav-btn">Сбросить фильтры</a>
                 <button class="filter-btn" type="submit"><i class="fas fa-filter"></i> Применить фильтры</button>
             </form>
         </aside>
@@ -542,4 +543,11 @@
     </div>
 </div>
 </body>
+
+<script>
+function showValue(val) {
+    document.getElementById('valueDisplay').textContent = "Диапазон: " + val + "₽";
+}
+</script>
+
 </html>
