@@ -467,7 +467,9 @@
                     <h4>Категория</h4>
                     {% for category in categories %}
                     <label class="filter-option">
-                        <input type="checkbox" name="category" value="{{ category.id }}"> {{ category.title }}
+                        <input type="checkbox" name="category" value="{{ category.id }}"
+                        {% if category.id|slugify in selected_categories %}checked{% endif %}>
+                        {{ category.title }}
                         <span>{{ category.count }}</span>
                     </label>
                     {% endfor %}
@@ -476,7 +478,8 @@
                 <div class="filter-group">
                     <h4>Цена, ₽</h4>
                     <div class="price-range">
-                        <input type="range" min="0" max="100000" step="1000" value="55000">
+                        <input type="range" min="0" max="100000" step="1000"
+                               value="slider_value" name="slider">
                         <div class="price-labels">
                             <span>0</span>
                             <span>100 000</span>
@@ -497,21 +500,22 @@
             <div class="sort-toolbar">
                 <span class="sort-label"><i class="fas fa-arrow-up-wide-short"></i> Сортировать:</span>
 
-                <a href="?sort=price_asc"
-                   class="sort-btn {%if sort == 'price_asc' %}active{% endif %}">
-                    <i class="fas fa-arrow-up-1-9"></i> По возрастанию
-                </a>
+                {% with cat_params=selected_categories|join:'&category=' %}
+                    <a href="?{% if cat_params %}category={{ cat_params }}&{% endif %}sort=price_asc"
+                       class="sort-btn {% if current_sort == 'price_asc' %}active{% endif %}">
+                        По возрастанию цены <i class="fas fa-arrow-up-1-9"></i>
+                    </a>
 
-                <a href="?sort=price_des"
-                   class="sort-btn {%if sort == 'price_des' %}active{% endif %}">
-                    <i class="fas fa-arrow-down-1-9"></i> По убыванию
-                </a>
+                    <a href="?{% if cat_params %}category={{ cat_params }}&{% endif %}sort=price_desc"
+                       class="sort-btn {% if current_sort == 'price_desc' %}active{% endif %}">
+                        По убыванию цены <i class="fas fa-arrow-up-1-9"></i>
+                    </a>
 
-                <a href="?" class="sort-btn reset">
-                    <i class="fas fa-rotate-left"></i> Сбросить
-                </a>
+                    <a href="?{% if cat_params %}category={{ cat_params }}{% endif %}"
+                       class="sort-btn">Сбросить сортировку <i class="fas fa-arrow-up-1-9"></i>
+                    </a>
+                {% endwith %}
             </div>
-
             <!-- Сетка товаров -->
             <section class="products">
                 {% for product in products %}
