@@ -1,9 +1,35 @@
-from django.db.models import Count
+from django.db.models import Count, QuerySet
 from django.http import HttpResponse
 from django.shortcuts import render
 from unicodedata import category
 
 from .models import Item, Category
+
+
+def catalog_filter(items: QuerySet, params: dict):
+
+    sort_query = params["sort_query"]
+    category_query = params["category_query"]
+    slider_value = params["slider_value"]
+
+    if sort_query == 'price_asc':
+        items = items.order_by('price')
+    elif sort_query == 'price_desc':
+        items = items.order_by('-price')
+
+    if category_query:
+        try:
+            items = items.filter(category__in=category_query)
+        except ValueError:
+            pass
+
+    if slider_value:
+        try:
+            items = items.filter(price__lte=slider_value)
+        except ValueError:
+            items = items.filter(price__lte=100000)
+
+    return items
 
 
 def index(request):
@@ -12,19 +38,16 @@ def index(request):
 
     sort_query = request.GET.get('sort')
     category_query = request.GET.getlist('category')
-    slider_value = request.GET.get('slider')
+    slider_value = request.GET.get('slider', 100000)
 
+    params = {"sort_query": sort_query,
+              "category_query": category_query,
+              "slider_value": slider_value}
 
-    if sort_query == 'price_asc':
-        items = items.order_by('price')
-    elif sort_query == 'price_desc':
-        items = items.order_by('-price')
-
-    if category_query:
-        items = items.filter(category__in=category_query)
+    items = catalog_filter(items, params)
 
     context = {'products': items,
-               'sort': request.GET.get('sort'),
+               'sort': sort_query,
                'categories': categories,
                'selected_categories': category_query,
                'slider_value': slider_value}
