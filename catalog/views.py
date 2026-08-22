@@ -2,6 +2,7 @@ from django.db.models import Count, QuerySet
 from django.http import HttpResponse
 from django.shortcuts import render
 from unicodedata import category
+from django.shortcuts import get_object_or_404
 
 from .models import Item, Category
 
@@ -32,7 +33,7 @@ def catalog_filter(items: QuerySet, params: dict):
     return items
 
 
-def index(request):
+def catalog(request):
     items = Item.objects.all()
     categories = Category.objects.all().annotate(count=Count('items')).order_by('-id')
 
@@ -46,10 +47,23 @@ def index(request):
 
     items = catalog_filter(items, params)
 
-    context = {'products': items,
-               'sort': sort_query,
-               'categories': categories,
-               'selected_categories': category_query,
-               'slider_value': slider_value}
+    context = {
+        'products': items,
+        'sort': sort_query,
+        'categories': categories,
+        'selected_categories': category_query,
+        'slider_value': slider_value
+    }
 
     return render(request, 'catalog.html', context)
+
+
+def product(request, id):
+
+    item = get_object_or_404(Item, id=id)
+
+    context = {
+        'product': item,
+    }
+
+    return render(request, 'product.html', context)

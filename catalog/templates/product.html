@@ -1,0 +1,584 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ product.title }} – Мебельный каталог</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* ---------- ОБЩИЕ СТИЛИ (как в каталоге) ---------- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+        }
+
+        body {
+            background: #f6f4f0;
+            color: #2c2c2c;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1440px;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 32px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.06);
+            padding: 24px 32px 40px;
+        }
+
+        /* ---------- ШАПКА (полностью скопирована) ---------- */
+        .header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #e8e3dc;
+            margin-bottom: 28px;
+        }
+
+        .logo {
+            font-size: 26px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            color: #3d2c1e;
+        }
+        .logo i {
+            color: #b78c6a;
+            margin-right: 8px;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            background: transparent;
+            border: 1px solid #d9d0c7;
+            padding: 10px 18px;
+            border-radius: 60px;
+            font-weight: 500;
+            font-size: 15px;
+            color: #3d2c1e;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.2s;
+            cursor: default;
+            text-decoration: none;
+        }
+
+        .nav-btn i {
+            color: #8b6f58;
+            font-size: 15px;
+        }
+
+        .nav-btn:hover {
+            background: #f1ede8;
+            border-color: #b78c6a;
+        }
+
+        .nav-btn.primary {
+            background: #3d2c1e;
+            border-color: #3d2c1e;
+            color: #fff;
+        }
+        .nav-btn.primary i {
+            color: #e2d4c8;
+        }
+        .nav-btn.primary:hover {
+            background: #5a3f2c;
+            border-color: #5a3f2c;
+        }
+
+        /* ---------- ХЛЕБНЫЕ КРОШКИ ---------- */
+        .breadcrumb {
+            font-size: 14px;
+            color: #77624e;
+            margin-bottom: 24px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px 12px;
+        }
+        .breadcrumb a {
+            color: #8b6f58;
+            text-decoration: none;
+            transition: 0.15s;
+        }
+        .breadcrumb a:hover {
+            color: #3d2c1e;
+            text-decoration: underline;
+        }
+        .breadcrumb .separator {
+            color: #ccc;
+        }
+        .breadcrumb .current {
+            color: #3d2c1e;
+            font-weight: 500;
+        }
+
+        /* ---------- ДЕТАЛЬНАЯ КАРТОЧКА ---------- */
+        .product-detail {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 48px;
+        }
+
+        /* ----- ЛЕВАЯ КОЛОНКА: ГАЛЕРЕЯ ----- */
+        .product-gallery {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .main-image {
+            background: #eae3db;
+            border-radius: 24px;
+            overflow: hidden;
+            aspect-ratio: 1 / 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #ede8e2;
+        }
+        .main-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .thumbnail-list {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .thumbnail {
+            width: 80px;
+            height: 80px;
+            background: #f3efe9;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 2px solid transparent;
+            transition: 0.15s;
+            cursor: default;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .thumbnail img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .thumbnail.active {
+            border-color: #b78c6a;
+        }
+        .thumbnail:hover {
+            border-color: #d6cbbc;
+        }
+
+        /* ----- ПРАВАЯ КОЛОНКА: ИНФОРМАЦИЯ ----- */
+        .product-info {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .product-info .product-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #2c1f14;
+            letter-spacing: -0.3px;
+        }
+
+        .product-rating {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #f5b342;
+            font-size: 16px;
+        }
+        .product-rating .reviews {
+            color: #77624e;
+            font-size: 14px;
+            margin-left: 4px;
+        }
+
+        .product-price-detail {
+            font-size: 32px;
+            font-weight: 700;
+            color: #3d2c1e;
+            margin: 8px 0 4px;
+        }
+        .product-price-detail small {
+            font-weight: 400;
+            font-size: 20px;
+            color: #7b6856;
+            margin-left: 4px;
+        }
+
+        .product-availability {
+            font-size: 15px;
+            color: #2e7d32;
+            background: #e8f5e9;
+            padding: 4px 14px;
+            border-radius: 40px;
+            display: inline-block;
+            width: fit-content;
+        }
+        .product-availability.out-of-stock {
+            color: #c62828;
+            background: #ffebee;
+        }
+
+        .product-description {
+            font-size: 16px;
+            line-height: 1.6;
+            color: #3d2c1e;
+            margin-top: 4px;
+            border-top: 1px solid #ece6df;
+            padding-top: 16px;
+        }
+
+        .product-attributes {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px 20px;
+            background: #faf8f5;
+            border-radius: 20px;
+            padding: 16px 20px;
+            border: 1px solid #ece6df;
+            font-size: 15px;
+        }
+        .product-attributes .attr-label {
+            color: #77624e;
+        }
+        .product-attributes .attr-value {
+            font-weight: 500;
+            color: #2c1f14;
+        }
+
+        .product-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 8px;
+        }
+
+        .btn-primary {
+            background: #3d2c1e;
+            border: none;
+            padding: 14px 32px;
+            border-radius: 60px;
+            color: white;
+            font-weight: 600;
+            font-size: 16px;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: 0.2s;
+            cursor: default;
+            text-decoration: none;
+        }
+        .btn-primary i {
+            color: #e2d4c8;
+        }
+        .btn-primary:hover {
+            background: #5a3f2c;
+        }
+
+        .btn-secondary {
+            background: #f1ede8;
+            border: 1px solid #d9d0c7;
+            padding: 14px 28px;
+            border-radius: 60px;
+            font-weight: 500;
+            font-size: 16px;
+            color: #3d2c1e;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: 0.2s;
+            cursor: default;
+            text-decoration: none;
+        }
+        .btn-secondary i {
+            color: #8b6f58;
+        }
+        .btn-secondary:hover {
+            background: #e3dbd2;
+            border-color: #b78c6a;
+        }
+
+        /* ---------- ПОХОЖИЕ ТОВАРЫ ---------- */
+        .similar-section {
+            margin-top: 16px;
+            border-top: 1px solid #ece6df;
+            padding-top: 32px;
+        }
+
+        .similar-section h2 {
+            font-weight: 600;
+            font-size: 22px;
+            color: #2c1f14;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .similar-section h2 i {
+            color: #b78c6a;
+        }
+
+        .products {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 28px 24px;
+        }
+
+        .product-card {
+            background: #fcfbf9;
+            border-radius: 24px;
+            padding: 16px 14px 20px;
+            transition: 0.25s ease;
+            border: 1px solid #ede8e2;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 16px 28px -8px rgba(60, 45, 30, 0.10);
+            border-color: #d6cbbc;
+        }
+
+        .product-image {
+            background: #eae3db;
+            border-radius: 18px;
+            height: 160px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 16px;
+            font-size: 48px;
+            color: #8b6f58;
+            transition: 0.2s;
+            overflow: hidden;
+        }
+
+        .product-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 18px;
+        }
+
+        .product-card:hover .product-image {
+            background: #dfd5ca;
+        }
+
+        .product-title {
+            font-weight: 600;
+            font-size: 17px;
+            color: #2c1f14;
+            margin-bottom: 4px;
+        }
+
+        .product-desc {
+            font-size: 13px;
+            color: #77624e;
+            margin-bottom: 10px;
+            line-height: 1.4;
+        }
+
+        .product-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: auto;
+            border-top: 1px solid #ece6df;
+            padding-top: 12px;
+        }
+
+        .product-price {
+            font-weight: 700;
+            font-size: 20px;
+            color: #3d2c1e;
+        }
+        .product-price small {
+            font-weight: 400;
+            font-size: 14px;
+            color: #7b6856;
+            margin-left: 2px;
+        }
+
+        .product-btn {
+            background: #ede8e2;
+            border: none;
+            width: 38px;
+            height: 38px;
+            border-radius: 60px;
+            color: #3d2c1e;
+            font-size: 16px;
+            cursor: default;
+            transition: 0.15s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .product-btn i {
+            color: #6f5b49;
+        }
+
+        .product-btn:hover {
+            background: #d6cbbc;
+            color: #1f160f;
+        }
+
+        /* ---------- АДАПТИВ ---------- */
+        @media (max-width: 920px) {
+            .product-detail {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+            .product-attributes {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 16px 14px;
+            }
+            .header {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 16px;
+            }
+            .nav-buttons {
+                justify-content: center;
+            }
+            .product-info .product-title {
+                font-size: 24px;
+            }
+            .product-price-detail {
+                font-size: 26px;
+            }
+            .product-actions {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .btn-primary, .btn-secondary {
+                justify-content: center;
+            }
+            .products {
+                grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+                gap: 16px;
+            }
+            .thumbnail {
+                width: 60px;
+                height: 60px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- ШАПКА (как в каталоге) -->
+    <header class="header">
+        <div class="logo">
+            <i class="fas fa-couch"></i> Mebel
+        </div>
+        <div class="nav-buttons">
+            <a href="/catalog/" class="nav-btn"><i class="fas fa-th-large"></i> Каталог</a>
+            <span class="nav-btn"><i class="fas fa-heart"></i> Избранное</span>
+            <span class="nav-btn"><i class="fas fa-shopping-bag"></i> Корзина</span>
+            <span class="nav-btn primary"><i class="fas fa-user"></i> Профиль</span>
+        </div>
+    </header>
+
+    <!-- ХЛЕБНЫЕ КРОШКИ -->
+    <div class="breadcrumb">
+        <a href="/">Главная</a>
+        <span class="separator">/</span>
+        <a href="/catalog/">Каталог</a>
+        <span class="separator">/</span>
+        <span class="current">{{ product.title }}</span>
+    </div>
+
+    <!-- ДЕТАЛЬНАЯ КАРТОЧКА -->
+    <div class="product-detail">
+        <!-- Левая колонка: галерея -->
+        <div class="product-gallery">
+            <div class="main-image">
+                {% if product.image %}
+                    <img src="{{ product.image.url }}" alt="{{ product.title }}">
+                {% else %}
+                    <img src="{% static 'img/PlaceHolder.png' %}" alt="Нет фото">
+                {% endif %}
+            </div>
+            <!-- Миниатюры (дополнительные изображения, если есть) -->
+            <div class="thumbnail-list">
+                <!-- Основное фото как миниатюра (активна) -->
+                <div class="thumbnail active">
+                    {% if product.image %}
+                        <img src="{{ product.image.url }}" alt="{{ product.title }}">
+                    {% else %}
+                        <img src="{% static 'img/PlaceHolder.png' %}" alt="Нет фото">
+                    {% endif %}
+                </div>
+                <!-- Если есть дополнительные изображения в product.images (например, связанная модель) -->
+                {% for extra_image in product.extra_images.all|slice:":3" %}
+                    <div class="thumbnail">
+                        <img src="{{ extra_image.image.url }}" alt="{{ product.title }}">
+                    </div>
+                {% empty %}
+                    <!-- Если нет доп. фото, показываем заглушки или ничего -->
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Правая колонка: информация -->
+        <div class="product-info">
+            <h1 class="product-title">{{ product.title }}</h1>
+
+
+            <div class="product-price-detail">
+                {{ product.price|floatformat:"0" }} <small>₽</small>
+            </div>
+
+            <div class="product-description">
+                {{ product.description|linebreaks|default:product.shortdesc }}
+            </div>
+
+            <!-- Характеристики (пример) -->
+            <div class="product-attributes">
+                <span class="attr-label">Материал</span>
+                <span class="attr-value">{{ product.material|default:"Дерево, ткань" }}</span>
+                <span class="attr-label">Цвет</span>
+                <span class="attr-value">{{ product.color|default:"Белый/серый" }}</span>
+                <span class="attr-label">Размер (Ш×В×Г)</span>
+                <span class="attr-value">{{ product.dimensions|default:"120×80×60 см" }}</span>
+                <span class="attr-label">Производитель</span>
+                <span class="attr-value">{{ product.brand|default:"Mebel Home" }}</span>
+            </div>
+
+            <!-- Кнопки действий -->
+            <div class="product-actions">
+                <button class="btn-primary"><i class="fas fa-shopping-bag"></i> В корзину</button>
+                <button class="btn-secondary"><i class="fas fa-heart"></i> В избранное</button>
+            </div>
+        </div>
+    </div>
+
+</div>
+</body>
+</html>

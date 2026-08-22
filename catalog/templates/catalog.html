@@ -439,6 +439,12 @@
                 gap: 8px;
             }
         }
+
+        .product-link {
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
     </style>
 </head>
 <body>
@@ -520,12 +526,13 @@
             <!-- Сетка товаров -->
             <section class="products">
                 {% for product in products %}
+                <a href="{% url 'product' product.id %}" class="product-link">
                     <div class="product-card">
                         <div class="product-image">
                             {% if product.image %}
-                                <img src="{{ product.image.url }}" alt="{{ product.title }}">
+                            <img src="{{ product.image.url }}" alt="{{ product.title }}">
                             {% else %}
-                                <img src="{% static 'img/PlaceHolder.png' %}" alt="Нет фото">
+                            <img src="{% static 'img/PlaceHolder.png' %}" alt="Нет фото">
                             {% endif %}
                         </div>
                         <div class="product-title">{{ product.title }}</div>
@@ -535,8 +542,9 @@
                             <button class="product-btn"><i class="fas fa-shopping-bag"></i></button>
                         </div>
                     </div>
+                </a>
                 {% empty %}
-                    <p style="grid-column: 1/-1; text-align: center; color: #999;">Товаров пока нет.</p>
+                <p style="grid-column: 1/-1; text-align: center; color: #999;">Товаров пока нет.</p>
                 {% endfor %}
             </section>
         </div>
