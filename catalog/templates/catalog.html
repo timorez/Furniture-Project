@@ -1,10 +1,10 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="{{ request.LANGUAGE_CODE }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Мебельный каталог</title>
+    <title>{{ ui.catalog }} — Mebel</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <style>
         * {
@@ -455,22 +455,48 @@
             <i class="fas fa-couch"></i> Mebel
         </div>
         <div class="nav-buttons">
-            <span class="nav-btn"><i class="fas fa-th-large"></i> Каталог</span>
-            <span class="nav-btn"><i class="fas fa-heart"></i> Избранное</span>
-            <span class="nav-btn"><i class="fas fa-shopping-bag"></i> Корзина</span>
-            <span class="nav-btn primary"><i class="fas fa-user"></i> Профиль</span>
+            <a href="{% url 'catalog' %}" class="nav-btn"><i class="fas fa-th-large"></i> {{ ui.catalog }}</a>
+            <a href="{% url 'favorites' %}" class="nav-btn"><i class="fas fa-heart"></i> {{ ui.favorites }}</a>
+            {% if user.is_authenticated %}
+            <form action="{% url 'logout' %}" method="post">
+                {% csrf_token %}
+                <button class="nav-btn primary" type="submit"><i class="fas fa-user"></i> {{ user.username }} · {{ ui.logout }}</button>
+            </form>
+            {% else %}
+            <a href="{% url 'login' %}" class="nav-btn primary"><i class="fas fa-user"></i> {{ ui.login }}</a>
+            {% endif %}
+            <form action="{% url 'set_language' %}" method="post">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                <button class="nav-btn" type="submit" name="language" value="ru">RU</button>
+                <button class="nav-btn" type="submit" name="language" value="en">EN</button>
+            </form>
         </div>
     </header>
+
+    {% if messages %}
+    <div class="messages" role="status">
+        {% for message in messages %}<p>{{ message }}</p>{% endfor %}
+    </div>
+    {% endif %}
 
     <!-- Каталог: сайдбар + товары -->
     <div class="catalog-grid">
         <!-- САЙДБАР -->
         <aside class="sidebar">
-            <h3><i class="fas fa-sliders-h"></i> Фильтры</h3>
+            <h3><i class="fas fa-sliders-h"></i> {{ ui.filters }}</h3>
 
-            <form action="/catalog/" method="get">
+            {% if not favorites_mode %}
+            <form action="{% url 'catalog' %}" method="get" id="catalog-filters"
+                  data-api-url="{% url 'products_api' %}">
                 <div class="filter-group">
-                    <h4>Категория</h4>
+                    <h4>{{ ui.search }}</h4>
+                    <input type="search" name="q" maxlength="100"
+                           placeholder="{{ ui.search_placeholder }}" value="{{ query }}">
+                    <input type="hidden" name="sort" value="{{ current_sort }}">
+                </div>
+                <div class="filter-group">
+                    <h4>{{ ui.category }}</h4>
                     {% for category in categories %}
                     <label class="filter-option">
                         <input type="checkbox" name="category" value="{{ category.id }}"
@@ -482,7 +508,7 @@
                 </div>
 
                 <div class="filter-group">
-                    <h4>Цена, ₽</h4>
+                    <h4>{{ ui.price }}</h4>
                     <div class="price-range">
                         <input type="range" min="0" max="100000" step="1000"
                                value="{{ slider_value }}" name="slider"
@@ -492,37 +518,50 @@
                             <span>100 000</span>
                         </div>
                         <div style="display: flex; justify-content: space-between; font-weight: 500; margin-top: 4px;">
-                            <span id="valueDisplay">Диапазон: 0 - {{ slider_value }} ₽</span>
+                            <span id="valueDisplay">{{ ui.price_range }}: 0 - {{ slider_value }} ₽</span>
                         </div>
                     </div>
                 </div>
-                <a href="/catalog/" class="nav-btn">Сбросить фильтры</a>
-                <button class="filter-btn" type="submit"><i class="fas fa-filter"></i> Применить фильтры</button>
+                {% if filter_errors %}
+                <p role="alert">{{ ui.filter_error }}</p>
+                {% endif %}
+                <a href="{% url 'catalog' %}" class="nav-btn">{{ ui.reset_filters }}</a>
+                <button class="filter-btn" type="submit"><i class="fas fa-filter"></i> {{ ui.apply_filters }}</button>
             </form>
+            {% else %}
+            <a href="{% url 'catalog' %}" class="nav-btn">{{ ui.catalog }}</a>
+            {% endif %}
         </aside>
 
         <!-- ПРАВАЯ ЧАСТЬ: сортировка + товары -->
         <div class="products-area">
+            <h1>{% if favorites_mode %}{{ ui.favorites }}{% else %}{{ ui.catalog }}{% endif %}</h1>
             <!-- Панель сортировки -->
+            {% if not favorites_mode %}
             <div class="sort-toolbar">
-                <span class="sort-label"><i class="fas fa-arrow-up-wide-short"></i> Сортировать:</span>
-
-                {% with cat_params=selected_categories|join:'&category=' %}
-                    <a href="?{% if cat_params %}category={{ cat_params }}&{% endif %}sort=price_asc"
-                       class="sort-btn {% if current_sort == 'price_asc' %}active{% endif %}">
-                        По возрастанию цены <i class="fas fa-arrow-up-1-9"></i>
-                    </a>
-
-                    <a href="?{% if cat_params %}category={{ cat_params }}&{% endif %}sort=price_desc"
-                       class="sort-btn {% if current_sort == 'price_desc' %}active{% endif %}">
-                        По убыванию цены <i class="fas fa-arrow-up-1-9"></i>
-                    </a>
-
-                    <a href="?{% if cat_params %}category={{ cat_params }}{% endif %}"
-                       class="sort-btn">Сбросить сортировку <i class="fas fa-arrow-up-1-9"></i>
-                    </a>
-                {% endwith %}
+                <span class="sort-label"><i class="fas fa-arrow-up-wide-short"></i> {{ ui.sort }}</span>
+                <form action="{% url 'catalog' %}" method="get">
+                    <input type="hidden" name="q" value="{{ query }}">
+                    <input type="hidden" name="slider" value="{{ slider_value }}">
+                    {% for category_id in selected_categories %}
+                    <input type="hidden" name="category" value="{{ category_id }}">
+                    {% endfor %}
+                    <button type="submit" name="sort" value="price_asc"
+                            class="sort-btn {% if current_sort == 'price_asc' %}active{% endif %}">
+                        {{ ui.price_asc }}
+                    </button>
+                    <button type="submit" name="sort" value="price_desc"
+                            class="sort-btn {% if current_sort == 'price_desc' %}active{% endif %}">
+                        {{ ui.price_desc }}
+                    </button>
+                    <button type="submit" name="sort" value=""
+                            class="sort-btn {% if not current_sort %}active{% endif %}">
+                        {{ ui.reset_sort }}
+                    </button>
+                </form>
             </div>
+            {% endif %}
+            <p id="catalog-feedback" role="status" aria-live="polite"></p>
             <!-- Сетка товаров -->
             <section class="products">
                 {% for product in products %}
@@ -544,7 +583,9 @@
                     </div>
                 </a>
                 {% empty %}
-                <p style="grid-column: 1/-1; text-align: center; color: #999;">Товаров пока нет.</p>
+                <p style="grid-column: 1/-1; text-align: center; color: #999;">
+                    {% if favorites_mode %}{{ ui.empty_favorites }}{% else %}{{ ui.empty_catalog }}{% endif %}
+                </p>
                 {% endfor %}
             </section>
         </div>
@@ -554,8 +595,10 @@
 
 <script>
 function showValue(val) {
-    document.getElementById('valueDisplay').textContent = "Диапазон: " + val + "₽";
+    const label = document.documentElement.lang === 'en' ? 'Range' : 'Диапазон';
+    document.getElementById('valueDisplay').textContent = `${label}: 0 - ${val} ₽`;
 }
 </script>
+<script src="{% static 'catalog/catalog.js' %}" defer></script>
 
 </html>

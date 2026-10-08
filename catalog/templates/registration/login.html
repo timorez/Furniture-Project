@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="{{ request.LANGUAGE_CODE }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% if request.LANGUAGE_CODE == 'en' %}Sign in{% else %}Вход{% endif %} — Mebel</title>
+</head>
+<body>
+    <main>
+        <h1>{% if request.LANGUAGE_CODE == 'en' %}Sign in{% else %}Вход в профиль{% endif %}</h1>
+        {% if form.errors %}
+        <p role="alert">
+            {% if request.LANGUAGE_CODE == 'en' %}
+                The username or password is incorrect.
+            {% else %}
+                Неправильное имя пользователя или пароль.
+            {% endif %}
+        </p>
+        {% endif %}
+        <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ next }}">
+            <p>
+                <label for="{{ form.username.id_for_label }}">
+                    {% if request.LANGUAGE_CODE == 'en' %}Username{% else %}Имя пользователя{% endif %}
+                </label>
+                {{ form.username }}
+            </p>
+            <p>
+                <label for="{{ form.password.id_for_label }}">
+                    {% if request.LANGUAGE_CODE == 'en' %}Password{% else %}Пароль{% endif %}
+                </label>
+                {{ form.password }}
+            </p>
+            <button type="submit">
+                {% if request.LANGUAGE_CODE == 'en' %}Sign in{% else %}Войти{% endif %}
+            </button>
+        </form>
+        <p><a href="{% url 'catalog' %}">{% if request.LANGUAGE_CODE == 'en' %}Back to catalog{% else %}Вернуться в каталог{% endif %}</a></p>
+    </main>
+</body>
+</html>
