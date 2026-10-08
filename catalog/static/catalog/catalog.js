@@ -7,8 +7,17 @@
         return;
     }
 
-    form.addEventListener('submit', async (event) => {
+    form.addEventListener('submit', (event) => {
         event.preventDefault();
+        loadProducts(true);
+    });
+
+    window.addEventListener('popstate', () => {
+        restoreFiltersFromAddressBar();
+        loadProducts();
+    });
+
+    async function loadProducts(updateAddress = false) {
         feedback.textContent = '';
 
         try {
@@ -35,10 +44,46 @@
                     : 'По заданным фильтрам товары не найдены.';
                 productsGrid.append(emptyState);
             }
+
+            if (updateAddress) {
+                updateAddressBar(parameters);
+            }
         } catch (error) {
             feedback.textContent = error.message;
         }
-    });
+    }
+
+    function updateAddressBar(parameters) {
+        const url = new URL(window.location.href);
+        for (const name of ['q', 'category', 'slider', 'sort']) {
+            url.searchParams.delete(name);
+        }
+        for (const [name, value] of parameters) {
+            if (value) {
+                url.searchParams.append(name, value);
+            }
+        }
+
+        const nextAddress = `${url.pathname}${url.search}${url.hash}`;
+        const currentAddress = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+        if (nextAddress !== currentAddress) {
+            window.history.pushState({}, '', nextAddress);
+        }
+    }
+
+    function restoreFiltersFromAddressBar() {
+        const parameters = new URLSearchParams(window.location.search);
+        form.querySelector('[name="q"]').value = parameters.get('q') || '';
+        form.querySelector('[name="slider"]').value = parameters.get('slider') || '100000';
+        form.querySelector('[name="sort"]').value = parameters.get('sort') || '';
+
+        const selectedCategories = new Set(parameters.getAll('category'));
+        for (const checkbox of form.querySelectorAll('[name="category"]')) {
+            checkbox.checked = selectedCategories.has(checkbox.value);
+        }
+
+        showValue(form.querySelector('[name="slider"]').value);
+    }
 
     function createProductCard(product) {
         const link = document.createElement('a');
