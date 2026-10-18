@@ -456,6 +456,9 @@
         </div>
         <div class="nav-buttons">
             <a href="{% url 'catalog' %}" class="nav-btn"><i class="fas fa-th-large"></i> {{ ui.catalog }}</a>
+            {% if demo_product_form_enabled %}
+            <a href="{% url 'add_product' %}" class="nav-btn"><i class="fas fa-plus"></i> {{ ui.add_product }}</a>
+            {% endif %}
             <a href="{% url 'favorites' %}" class="nav-btn"><i class="fas fa-heart"></i> {{ ui.favorites }}</a>
             {% if user.is_authenticated %}
             <form action="{% url 'logout' %}" method="post">

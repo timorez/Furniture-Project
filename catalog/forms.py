@@ -1,5 +1,7 @@
 from django import forms
 
+from .models import Item
+
 
 class CatalogFilterForm(forms.Form):
     SORT_CHOICES = (
@@ -18,3 +20,12 @@ class CatalogFilterForm(forms.Form):
         self.fields['category'].choices = [
             (str(category.pk), category.title) for category in categories
         ]
+
+
+class ItemCreateForm(forms.ModelForm):
+    price = forms.IntegerField(min_value=0)
+    image = forms.ImageField(required=False)
+
+    class Meta:
+        model = Item
+        fields = ('title', 'price', 'category', 'description', 'shortdesc', 'image')

@@ -1,12 +1,13 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.conf import settings
 from django.db.models import Count
-from django.http import JsonResponse
+from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_GET, require_POST
 
 from .models import Item, Category
-from .forms import CatalogFilterForm
+from .forms import CatalogFilterForm, ItemCreateForm
 from .translations import get_ui_text
 
 
@@ -50,6 +51,7 @@ def catalog(request):
         'filter_errors': filter_form.errors,
         'ui': get_ui_text(request.LANGUAGE_CODE),
         'favorites_mode': False,
+        'demo_product_form_enabled': settings.DEBUG,
     }
 
     return render(request, 'catalog.html', context, status=200 if is_valid else 400)
@@ -63,6 +65,22 @@ def product(request, id):
         'ui': get_ui_text(request.LANGUAGE_CODE),
     }
     return render(request, 'product.html', context)
+
+
+def add_product(request):
+    if not settings.DEBUG:
+        raise Http404
+
+    form = ItemCreateForm(request.POST or None, request.FILES or None)
+    if request.method == 'POST' and form.is_valid():
+        item = form.save()
+        messages.success(request, get_ui_text(request.LANGUAGE_CODE)['product_created'])
+        return redirect(item.get_absolute_url())
+
+    return render(request, 'add_product.html', {
+        'form': form,
+        'ui': get_ui_text(request.LANGUAGE_CODE),
+    }, status=400 if request.method == 'POST' else 200)
 
 
 @require_GET

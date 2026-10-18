@@ -40,6 +40,52 @@ class CatalogTests(TestCase):
         self.assertContains(response, self.table.title)
         self.assertNotContains(response, self.expensive_item.title)
 
+    def test_add_product_form_is_available_without_login(self):
+        with self.settings(DEBUG=True):
+            return self._assert_add_product_form_is_available()
+
+    def _assert_add_product_form_is_available(self):
+        response = self.client.get(reverse('add_product'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'enctype="multipart/form-data"')
+        self.assertContains(response, 'csrfmiddlewaretoken')
+
+    def test_add_product_post_creates_item_and_redirects_to_detail(self):
+        with self.settings(DEBUG=True):
+            response = self.client.post(reverse('add_product'), {
+                'title': 'Тестовый шкаф',
+                'price': '42000',
+                'category': str(self.category.pk),
+                'description': 'Шкаф из массива дерева',
+                'shortdesc': 'Деревянный шкаф',
+            })
+
+        self.assertEqual(response.status_code, 302)
+        created_item = Item.objects.get(title='Тестовый шкаф')
+        self.assertEqual(created_item.price, 42000)
+        self.assertEqual(created_item.category, self.category)
+        self.assertRedirects(response, reverse('product', args=[created_item.pk]))
+
+    def test_add_product_post_rejects_invalid_price(self):
+        with self.settings(DEBUG=True):
+            response = self.client.post(reverse('add_product'), {
+                'title': 'Неверный товар',
+                'price': '-1',
+                'category': str(self.category.pk),
+                'description': 'Описание',
+                'shortdesc': 'Краткое описание',
+            })
+
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(Item.objects.filter(title='Неверный товар').exists())
+        self.assertTrue(response.context['form'].errors['price'])
+
+    def test_add_product_form_is_disabled_when_debug_is_off(self):
+        response = self.client.get(reverse('add_product'))
+
+        self.assertEqual(response.status_code, 404)
+
     def test_catalog_filters_and_sorts_products(self):
         response = self.client.get(reverse('catalog'), {
             'q': 'стул',

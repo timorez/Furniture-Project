@@ -15,7 +15,7 @@ class Item(models.Model):
     category = models.ForeignKey(Category, on_delete=models.SET_DEFAULT, default=0, related_name='items')
     description = models.TextField(default='No desc')
     shortdesc = models.TextField(default='No desc')
-    image = models.ImageField(upload_to='images/')
+    image = models.ImageField(upload_to='images/', blank=True)
 
 
     def save(self, *args, **kwargs):
