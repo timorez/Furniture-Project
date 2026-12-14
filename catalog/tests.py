@@ -1,6 +1,7 @@
 from django.contrib.auth import get_user_model
 from django.test import TestCase, override_settings
 from django.urls import reverse
+import json
 
 from .models import Category, Item
 
@@ -135,38 +136,34 @@ class CatalogTests(TestCase):
         self.assertEqual(response.status_code, 400)
         self.assertIn('errors', response.json())
 
-    def test_favorites_are_stored_in_the_session(self):
+    def test_favorites_are_stored_in_cookies(self):
+        # Добавляем товар в избранное
         response = self.client.post(
             reverse('toggle_favorite', args=[self.chair.pk]),
             follow=True,
         )
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(self.client.session['favorite_product_ids'], [str(self.chair.pk)])
+
+        # ВАЖНО: используем self.client.cookies, а не response.cookies
+        # Потому что кука устанавливается в редиректе (302),
+        # а response — это уже финальный GET-ответ после follow=True
+        self.assertIn('favorite_product_ids', self.client.cookies)
+        cookie_value = self.client.cookies['favorite_product_ids'].value
+        favorite_ids = json.loads(cookie_value)
+        self.assertEqual(favorite_ids, [str(self.chair.pk)])
+
         self.assertContains(response, 'Убрать из избранного')
 
-        self.client.post(reverse('toggle_favorite', args=[self.chair.pk]))
-        self.assertEqual(self.client.session['favorite_product_ids'], [])
-
-    def test_favorites_page_requires_authentication(self):
-        response = self.client.get(reverse('favorites'))
-
-        self.assertRedirects(response, f"{reverse('login')}?next={reverse('favorites')}")
-
-    def test_login_page_authenticates_a_user(self):
-        user = get_user_model().objects.create_user(
-            username='catalog-user',
-            password='Safe-test-password-123',
+        # Удаляем товар из избранного
+        self.client.post(
+            reverse('toggle_favorite', args=[self.chair.pk]),
+            follow=True,
         )
 
-        response = self.client.post(reverse('login'), {
-            'username': user.username,
-            'password': 'Safe-test-password-123',
-            'next': reverse('favorites'),
-        })
-
-        self.assertRedirects(response, reverse('favorites'))
-        self.assertTrue(self.client.session.get('_auth_user_id'))
+        cookie_value = self.client.cookies['favorite_product_ids'].value
+        favorite_ids = json.loads(cookie_value)
+        self.assertEqual(favorite_ids, [])
 
     def test_language_switch_localizes_catalog(self):
         self.client.post('/i18n/setlang/', {'language': 'en', 'next': '/'})

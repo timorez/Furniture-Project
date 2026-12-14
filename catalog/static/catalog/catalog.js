@@ -7,10 +7,23 @@
         return;
     }
 
+    // === Демонстрация асинхронности ===
+    let currentController = null;  // для отмены устаревших запросов
+    let searchTimer = null;        // для debounce поиска
+
     form.addEventListener('submit', (event) => {
         event.preventDefault();
         loadProducts(true);
     });
+
+    // Debounce для поля поиска — не спамим API при каждом нажатии клавиши
+    const searchInput = form.querySelector('[name="q"]');
+    if (searchInput) {
+        searchInput.addEventListener('input', () => {
+            clearTimeout(searchTimer);
+            searchTimer = setTimeout(() => loadProducts(true), 300);
+        });
+    }
 
     window.addEventListener('popstate', () => {
         restoreFiltersFromAddressBar();
@@ -18,12 +31,24 @@
     });
 
     async function loadProducts(updateAddress = false) {
-        feedback.textContent = '';
+        // Отменяем предыдущий запрос, если он ещё не завершился
+        if (currentController) {
+            currentController.abort();
+        }
+        currentController = new AbortController();
+
+        // Визуальный индикатор загрузки
+        feedback.textContent = 'Загрузка...';
+        productsGrid.style.opacity = '0.5';
+        productsGrid.style.pointerEvents = 'none';
+
+        console.time('Загрузка товаров');
 
         try {
             const parameters = new URLSearchParams(new FormData(form));
             const response = await fetch(`${form.dataset.apiUrl}?${parameters}`, {
                 headers: { Accept: 'application/json' },
+                signal: currentController.signal,  // привязываем сигнал отмены
             });
             const result = await response.json();
 
@@ -32,6 +57,7 @@
                 return;
             }
 
+            feedback.textContent = '';
             productsGrid.replaceChildren();
             for (const product of result.products) {
                 productsGrid.append(createProductCard(product));
@@ -49,7 +75,18 @@
                 updateAddressBar(parameters);
             }
         } catch (error) {
+            // Если запрос был отменён — это нормальная ситуация, не ошибка
+            if (error.name === 'AbortError') {
+                console.log('Предыдущий запрос отменён (race condition)');
+                return;
+            }
             feedback.textContent = error.message;
+        } finally {
+            // Восстанавливаем UI и очищаем контроллер
+            productsGrid.style.opacity = '1';
+            productsGrid.style.pointerEvents = 'auto';
+            currentController = null;
+            console.timeEnd('Загрузка товаров');
         }
     }
 
