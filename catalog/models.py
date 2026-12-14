@@ -1,4 +1,5 @@
 from django.db import models
+from django.urls import reverse
 
 class Category(models.Model):
     id = models.AutoField(primary_key=True)
@@ -14,7 +15,7 @@ class Item(models.Model):
     category = models.ForeignKey(Category, on_delete=models.SET_DEFAULT, default=0, related_name='items')
     description = models.TextField(default='No desc')
     shortdesc = models.TextField(default='No desc')
-    image = models.ImageField(upload_to='images/')
+    image = models.ImageField(upload_to='images/', blank=True)
 
 
     def save(self, *args, **kwargs):
@@ -26,3 +27,6 @@ class Item(models.Model):
 
     def __str__(self):
         return self.title
+
+    def get_absolute_url(self):
+        return reverse('product', args=[self.pk])

@@ -1,10 +1,10 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="{{ request.LANGUAGE_CODE }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ product.title }} – Мебельный каталог</title>
+    <title>{{ product.title }} – {{ ui.catalog }}</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <style>
         /* ---------- ОБЩИЕ СТИЛИ (как в каталоге) ---------- */
@@ -498,18 +498,37 @@
             <i class="fas fa-couch"></i> Mebel
         </div>
         <div class="nav-buttons">
-            <a href="/catalog/" class="nav-btn"><i class="fas fa-th-large"></i> Каталог</a>
-            <span class="nav-btn"><i class="fas fa-heart"></i> Избранное</span>
-            <span class="nav-btn"><i class="fas fa-shopping-bag"></i> Корзина</span>
-            <span class="nav-btn primary"><i class="fas fa-user"></i> Профиль</span>
+            <a href="{% url 'catalog' %}" class="nav-btn"><i class="fas fa-th-large"></i> {{ ui.catalog }}</a>
+            <a href="{% url 'favorites' %}" class="nav-btn"><i class="fas fa-heart"></i> {{ ui.favorites }}</a>
+            <span class="nav-btn"><i class="fas fa-shopping-bag"></i> {{ ui.cart }}</span>
+            {% if user.is_authenticated %}
+            <form action="{% url 'logout' %}" method="post">
+                {% csrf_token %}
+                <button class="nav-btn primary" type="submit"><i class="fas fa-user"></i> {{ user.username }} · {{ ui.logout }}</button>
+            </form>
+            {% else %}
+            <a href="{% url 'login' %}" class="nav-btn primary"><i class="fas fa-user"></i> {{ ui.login }}</a>
+            {% endif %}
+            <form action="{% url 'set_language' %}" method="post">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                <button class="nav-btn" type="submit" name="language" value="ru">RU</button>
+                <button class="nav-btn" type="submit" name="language" value="en">EN</button>
+            </form>
         </div>
     </header>
 
+    {% if messages %}
+    <div class="messages" role="status">
+        {% for message in messages %}<p>{{ message }}</p>{% endfor %}
+    </div>
+    {% endif %}
+
     <!-- ХЛЕБНЫЕ КРОШКИ -->
     <div class="breadcrumb">
-        <a href="/">Главная</a>
+        <a href="{% url 'catalog' %}">{{ ui.home }}</a>
         <span class="separator">/</span>
-        <a href="/catalog/">Каталог</a>
+        <a href="{% url 'catalog' %}">{{ ui.catalog }}</a>
         <span class="separator">/</span>
         <span class="current">{{ product.title }}</span>
     </div>
@@ -561,20 +580,26 @@
 
             <!-- Характеристики (пример) -->
             <div class="product-attributes">
-                <span class="attr-label">Материал</span>
+                <span class="attr-label">{{ ui.material }}</span>
                 <span class="attr-value">{{ product.material|default:"Дерево, ткань" }}</span>
-                <span class="attr-label">Цвет</span>
+                <span class="attr-label">{{ ui.color }}</span>
                 <span class="attr-value">{{ product.color|default:"Белый/серый" }}</span>
-                <span class="attr-label">Размер (Ш×В×Г)</span>
+                <span class="attr-label">{{ ui.dimensions }}</span>
                 <span class="attr-value">{{ product.dimensions|default:"120×80×60 см" }}</span>
-                <span class="attr-label">Производитель</span>
+                <span class="attr-label">{{ ui.brand }}</span>
                 <span class="attr-value">{{ product.brand|default:"Mebel Home" }}</span>
             </div>
 
             <!-- Кнопки действий -->
             <div class="product-actions">
-                <button class="btn-primary"><i class="fas fa-shopping-bag"></i> В корзину</button>
-                <button class="btn-secondary"><i class="fas fa-heart"></i> В избранное</button>
+                <button class="btn-primary"><i class="fas fa-shopping-bag"></i> {{ ui.add_cart }}</button>
+                <form action="{% url 'toggle_favorite' product.id %}" method="post">
+                    {% csrf_token %}
+                    <button class="btn-secondary" type="submit">
+                        <i class="fas fa-heart"></i>
+                        {% if is_favorite %}{{ ui.remove_favorite }}{% else %}{{ ui.add_favorite }}{% endif %}
+                    </button>
+                </form>
             </div>
         </div>
     </div>
